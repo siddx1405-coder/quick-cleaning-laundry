@@ -4,8 +4,12 @@ import washer from "./assets/quick-cleaning/washer.jpg";
 import washPhoto from "./assets/quick-cleaning/service-wash.jpg";
 import dryCleanPhoto from "./assets/quick-cleaning/service-dry-clean.jpg";
 import ironPhoto from "./assets/quick-cleaning/service-iron.jpg";
-import blanketPhoto from "./assets/quick-cleaning/blankets.jpg";
 import foldedLaundry from "./assets/quick-cleaning/folded-laundry.jpg";
+import photoClothes from "./assets/quick-cleaning/photo-clothes.jpg";
+import photoLaundry from "./assets/quick-cleaning/photo-laundry.jpg";
+import photoRack from "./assets/quick-cleaning/photo-rack.jpg";
+import photoShirt from "./assets/quick-cleaning/photo-shirt.jpg";
+import photoShoes from "./assets/quick-cleaning/photo-shoes.jpg";
 
 type Language = "en" | "ar";
 
@@ -127,7 +131,7 @@ const copy = {
 } as const;
 
 const itemIcons = ["shirt", "pants", "thobe", "suit", "blanket", "tshirt", "dress", "carpet", "shoes"];
-const itemPhotos = [washPhoto, foldedLaundry, ironPhoto, dryCleanPhoto, blanketPhoto, washPhoto, dryCleanPhoto, blanketPhoto, ironPhoto];
+const itemPhotos = [photoShirt, photoClothes, photoClothes, photoClothes, foldedLaundry, photoShirt, photoRack, photoLaundry, photoShoes];
 
 function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   const paths: Record<string, ReactNode> = {
@@ -254,11 +258,12 @@ export default function App() {
             <div className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-9">
               {c.items.map((item, i) => (
                 <article className="item-card group" key={item}>
-                  <img src={itemPhotos[i]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-[0.13] grayscale transition duration-500 group-hover:scale-110 group-hover:opacity-25" />
+                  <img src={itemPhotos[i]} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061b39]/85 via-[#061b39]/15 to-[#061b39]/5" />
                   <div className="relative z-10 grid h-14 w-14 place-items-center rounded-2xl bg-white text-[#073a82] shadow-sm transition group-hover:bg-[#073a82] group-hover:text-white">
                     <Icon name={itemIcons[i]} className="h-7 w-7" />
                   </div>
-                  <h3 className="relative z-10 mt-4 text-center text-sm font-extrabold text-[#092f63]">{item}</h3>
+                  <h3 className="relative z-10 mt-4 text-center text-sm font-extrabold text-white drop-shadow-md">{item}</h3>
                 </article>
               ))}
             </div>
