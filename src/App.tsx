@@ -2,14 +2,20 @@ import { useState, type ReactNode } from "react";
 import heroLaundry from "./assets/quick-cleaning/hero-laundry.jpg";
 import washer from "./assets/quick-cleaning/washer.jpg";
 import washPhoto from "./assets/quick-cleaning/service-wash.jpg";
-import dryCleanPhoto from "./assets/quick-cleaning/service-dry-clean.jpg";
+import dryCleanPhoto from "./assets/quick-cleaning/service-dry-clean.png";
 import ironPhoto from "./assets/quick-cleaning/service-iron.jpg";
+import dryWashPhoto from "./assets/quick-cleaning/service-dry-wash.png";
 import foldedLaundry from "./assets/quick-cleaning/folded-laundry.jpg";
 import photoClothes from "./assets/quick-cleaning/photo-clothes.jpg";
 import photoLaundry from "./assets/quick-cleaning/photo-laundry.jpg";
 import photoRack from "./assets/quick-cleaning/photo-rack.jpg";
 import photoShirt from "./assets/quick-cleaning/photo-shirt.jpg";
 import photoShoes from "./assets/quick-cleaning/photo-shoes.jpg";
+import photoPants from "./assets/quick-cleaning/photo-pants.jpg";
+import photoCarpet from "./assets/quick-cleaning/photo-carpet.jpg";
+import photoThobe from "./assets/quick-cleaning/photo-thobe.png";
+import photoTshirts from "./assets/quick-cleaning/photo-tshirts.png";
+import photoBlankets from "./assets/quick-cleaning/photo-blankets.png";
 
 type Language = "en" | "ar";
 
@@ -131,7 +137,17 @@ const copy = {
 } as const;
 
 const itemIcons = ["shirt", "pants", "thobe", "suit", "blanket", "tshirt", "dress", "carpet", "shoes"];
-const itemPhotos = [photoShirt, photoClothes, photoClothes, photoClothes, foldedLaundry, photoShirt, photoRack, photoLaundry, photoShoes];
+const itemPhotos = [
+  photoShirt,
+  photoPants,
+  photoThobe,
+  photoClothes,
+  photoBlankets,
+  photoTshirts,
+  photoRack,
+  photoCarpet,
+  photoShoes,
+];
 
 function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   const paths: Record<string, ReactNode> = {
@@ -233,7 +249,7 @@ export default function App() {
 
             <div className="relative mx-auto w-full max-w-[620px] lg:mx-0">
               <div className="hero-arch">
-                <img src={heroLaundry} alt="Freshly cleaned and folded colorful laundry" />
+                <img src={heroLaundry} alt="Carefully folded clean sweaters and garments" />
               </div>
               <div className="offer-card">
                 <span className="text-[10px] font-black tracking-[0.18em] text-[#073a82] uppercase">{c.offerLabel}</span>
@@ -258,7 +274,7 @@ export default function App() {
             <div className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-9">
               {c.items.map((item, i) => (
                 <article className="item-card group" key={item}>
-                  <img src={itemPhotos[i]} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                  <img src={itemPhotos[i]} alt={item} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#061b39]/85 via-[#061b39]/15 to-[#061b39]/5" />
                   <div className="relative z-10 grid h-14 w-14 place-items-center rounded-2xl bg-white text-[#073a82] shadow-sm transition group-hover:bg-[#073a82] group-hover:text-white">
                     <Icon name={itemIcons[i]} className="h-7 w-7" />
@@ -273,7 +289,7 @@ export default function App() {
         <section className="bg-[#073a82] py-24 text-white">
           <div className="mx-auto grid max-w-[1240px] gap-14 px-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
             <div className="relative min-h-[520px] overflow-hidden rounded-[2.5rem] bg-[#e9f4ff]">
-              <img src={washer} alt="Professional laundry washing machine" className="absolute inset-0 h-full w-full object-cover object-center" />
+              <img src={washer} alt="Rows of professional commercial washing machines" className="absolute inset-0 h-full w-full object-cover object-center" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#052c65]/80 via-transparent to-transparent" />
               <div className="absolute right-6 bottom-6 left-6 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
                 <div className="flex items-center gap-3">
@@ -289,7 +305,11 @@ export default function App() {
                 {c.services.map(([title, text], i) => (
                   <article key={title} className="rounded-2xl border border-white/12 bg-white/[0.07] p-5 transition hover:-translate-y-1 hover:bg-white/[0.12]">
                     <div className="flex items-start gap-4">
-                      <img src={[washPhoto, dryCleanPhoto, ironPhoto, foldedLaundry][i]} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                      <img
+                        src={[washPhoto, dryCleanPhoto, ironPhoto, dryWashPhoto][i]}
+                        alt={`${title} service`}
+                        className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                      />
                       <div><h3 className="font-extrabold">{title}</h3><p className="mt-1 text-sm leading-6 text-blue-100/75">{text}</p></div>
                     </div>
                   </article>
@@ -315,7 +335,7 @@ export default function App() {
             </div>
             <div className="relative">
               <div className="relative mx-auto aspect-square max-w-[530px] overflow-hidden rounded-full border-[14px] border-white shadow-xl">
-                <img src={foldedLaundry} alt="Clean folded towels ready for delivery" className="h-full w-full object-cover" />
+                <img src={foldedLaundry} alt="A colorful rack of freshly cleaned garments" className="h-full w-full object-cover" />
               </div>
               <div className="absolute -bottom-5 left-3 max-w-[220px] rounded-2xl bg-[#ef3340] p-5 text-white shadow-xl sm:left-10">
                 <strong className="text-3xl font-black">100%</strong>
