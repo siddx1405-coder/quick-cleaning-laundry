@@ -30,8 +30,8 @@ const copy = {
     call: "Call us",
     open: "Open daily",
     offerLabel: "Special offer",
-    offerPrice: "3 QR",
-    offerUnit: "per piece",
+    offerCount: "9",
+    offerUnit: "item types",
     serviceKicker: "Everything, expertly cared for",
     serviceTitle: "Care for every fabric",
     serviceText:
@@ -60,7 +60,7 @@ const copy = {
     benefits: [
       ["Premium quality", "Professional cleaning and careful finishing."],
       ["On-time delivery", "Fast, convenient service that respects your time."],
-      ["Competitive prices", "High-quality garment care at fair local prices."],
+      ["Flexible service", "High-quality garment care tailored to every item."],
       ["Free pickup", "We collect, clean and deliver to your door."],
     ],
     contactKicker: "Let us handle the laundry",
@@ -87,8 +87,8 @@ const copy = {
     call: "اتصل بنا",
     open: "مفتوح يومياً",
     offerLabel: "عرض خاص",
-    offerPrice: "3 ر.ق",
-    offerUnit: "للقطعة",
+    offerCount: "9",
+    offerUnit: "أنواع الملابس",
     serviceKicker: "عناية متخصصة بكل قطعة",
     serviceTitle: "العناية المناسبة لكل نسيج",
     serviceText:
@@ -117,7 +117,7 @@ const copy = {
     benefits: [
       ["جودة ممتازة", "تنظيف احترافي وتشطيب بعناية."],
       ["توصيل في الموعد", "خدمة سريعة ومريحة تحترم وقتك."],
-      ["أسعار تنافسية", "عناية عالية الجودة بأسعار محلية مناسبة."],
+      ["خدمة مرنة", "عناية عالية الجودة تناسب مختلف أنواع الملابس."],
       ["استلام مجاني", "نستلم وننظف ونوصّل إلى باب منزلك."],
     ],
     contactKicker: "دع الغسيل علينا",
@@ -225,7 +225,6 @@ export default function App() {
 
   const submitBooking = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const estimate = pieceCount * 3;
     const message = [
       isArabic ? "طلب استلام جديد" : "New pickup request",
       `${isArabic ? "الاسم" : "Name"}: ${customerName}`,
@@ -234,7 +233,6 @@ export default function App() {
       selectedItem ? `${isArabic ? "نوع الملابس" : "Garment"}: ${selectedItem}` : "",
       `${isArabic ? "عدد القطع" : "Pieces"}: ${pieceCount}`,
       `${isArabic ? "التاريخ" : "Pickup date"}: ${pickupDate}`,
-      `${isArabic ? "التقدير" : "Estimate"}: ${estimate} QR`,
     ].filter(Boolean).join("\n");
     window.open(`https://wa.me/97470512996?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
@@ -342,7 +340,7 @@ export default function App() {
               </div>
               <div className="offer-card">
                 <span className="text-[10px] font-black tracking-[0.18em] text-[#073a82] uppercase">{c.offerLabel}</span>
-                <strong className="block text-4xl leading-none font-black text-[#ef3340]">{c.offerPrice}</strong>
+                <strong className="block text-4xl leading-none font-black text-[#ef3340]">{c.offerCount}</strong>
                 <span className="text-xs font-bold text-slate-500">{c.offerUnit}</span>
               </div>
               <div className="floating-badge">
@@ -549,8 +547,8 @@ export default function App() {
 
             <div className="mt-5 flex items-end justify-between gap-4">
               <div>
-                <small className="block text-xs font-bold text-slate-500">{isArabic ? "التقدير المبدئي" : "Estimated total"}</small>
-                <strong className="mt-1 block text-3xl font-black text-[#00a86b]">{pieceCount * 3} QR</strong>
+                <small className="block text-xs font-bold text-slate-500">{isArabic ? "عدد العناصر" : "Number of items"}</small>
+                <strong className="mt-1 block text-3xl font-black text-[#00a86b]">{pieceCount}</strong>
               </div>
               <button type="submit" className="button-primary !bg-[#00a86b]">
                 {isArabic ? "إرسال عبر واتساب" : "Send via WhatsApp"}
