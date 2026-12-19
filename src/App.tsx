@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import heroLaundry from "./assets/quick-cleaning/hero-laundry.jpg";
 import washer from "./assets/quick-cleaning/washer.jpg";
 import washPhoto from "./assets/quick-cleaning/service-wash.jpg";
@@ -6,22 +6,21 @@ import dryCleanPhoto from "./assets/quick-cleaning/service-dry-clean.png";
 import ironPhoto from "./assets/quick-cleaning/service-iron.jpg";
 import dryWashPhoto from "./assets/quick-cleaning/service-dry-wash.png";
 import foldedLaundry from "./assets/quick-cleaning/folded-laundry.jpg";
-import photoClothes from "./assets/quick-cleaning/photo-clothes.jpg";
-import photoLaundry from "./assets/quick-cleaning/photo-laundry.jpg";
-import photoRack from "./assets/quick-cleaning/photo-rack.jpg";
-import photoShirt from "./assets/quick-cleaning/photo-shirt.jpg";
-import photoShoes from "./assets/quick-cleaning/photo-shoes.jpg";
-import photoPants from "./assets/quick-cleaning/photo-pants.jpg";
-import photoCarpet from "./assets/quick-cleaning/photo-carpet.jpg";
-import photoThobe from "./assets/quick-cleaning/photo-thobe.png";
-import photoTshirts from "./assets/quick-cleaning/photo-tshirts.png";
-import photoBlankets from "./assets/quick-cleaning/photo-blankets.png";
+import suitPhoto from "./assets/quick-cleaning/mens-suit.png";
+import weddingDressPhoto from "./assets/quick-cleaning/wedding-dress.png";
+import shirtPhoto from "./assets/quick-cleaning/shirt.png";
+import shoesPhoto from "./assets/quick-cleaning/shoes.png";
+import pantsPhoto from "./assets/quick-cleaning/pants.png";
+import carpetPhoto from "./assets/quick-cleaning/carpet.png";
+import thobePhoto from "./assets/quick-cleaning/arabic-thobe.png";
+import tshirtPhoto from "./assets/quick-cleaning/t-shirt.png";
+import blanketPhoto from "./assets/quick-cleaning/blanket.png";
 
 type Language = "en" | "ar";
 
 const copy = {
   en: {
-    nav: ["Home", "Services", "Why us", "Contact"],
+    nav: ["Home", "Services", "About Us", "Contact"],
     heroEyebrow: "Professional garment care in Doha",
     heroTitle: "Fresh clothes.",
     heroAccent: "Flawless finish.",
@@ -78,7 +77,7 @@ const copy = {
     copyright: "Quick Cleaning Laundry. All rights reserved.",
   },
   ar: {
-    nav: ["الرئيسية", "الخدمات", "لماذا نحن", "اتصل بنا"],
+    nav: ["الرئيسية", "الخدمات", "من نحن", "اتصل بنا"],
     heroEyebrow: "عناية احترافية بالملابس في الدوحة",
     heroTitle: "ملابس نظيفة.",
     heroAccent: "لمسة مثالية.",
@@ -136,17 +135,16 @@ const copy = {
   },
 } as const;
 
-const itemIcons = ["shirt", "pants", "thobe", "suit", "blanket", "tshirt", "dress", "carpet", "shoes"];
 const itemPhotos = [
-  photoShirt,
-  photoPants,
-  photoThobe,
-  photoClothes,
-  photoBlankets,
-  photoTshirts,
-  photoRack,
-  photoCarpet,
-  photoShoes,
+  shirtPhoto,
+  pantsPhoto,
+  thobePhoto,
+  suitPhoto,
+  blanketPhoto,
+  tshirtPhoto,
+  weddingDressPhoto,
+  carpetPhoto,
+  shoesPhoto,
 ];
 
 function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
@@ -177,9 +175,69 @@ function Icon({ name, className = "h-5 w-5" }: { name: string; className?: strin
 
 export default function App() {
   const [language, setLanguage] = useState<Language>("en");
+  const [page, setPage] = useState("home");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState("");
+  const [pieceCount, setPieceCount] = useState(1);
+  const [selectedService, setSelectedService] = useState("Wash");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [pickupDate, setPickupDate] = useState("");
   const c = copy[language];
   const isArabic = language === "ar";
   const mapsUrl = "https://www.google.com/maps?q=25.278614044189453,51.5426139831543&z=17&hl=en";
+
+  useEffect(() => {
+    const updatePage = () => {
+      const nextPage = window.location.hash.replace("#", "") || "home";
+      setPage(nextPage);
+      setMobileMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    updatePage();
+    window.addEventListener("hashchange", updatePage);
+    return () => window.removeEventListener("hashchange", updatePage);
+  }, []);
+
+  useEffect(() => {
+    if (!bookingOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setBookingOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [bookingOpen]);
+
+  const pages = ["home", "services", "about", "contact"];
+  const minPickupDate = new Date().toISOString().split("T")[0];
+
+  const openBooking = (item = "", service = "Wash") => {
+    setSelectedItem(item);
+    setSelectedService(service);
+    setPieceCount(1);
+    setBookingOpen(true);
+  };
+
+  const submitBooking = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const estimate = pieceCount * 3;
+    const message = [
+      isArabic ? "طلب استلام جديد" : "New pickup request",
+      `${isArabic ? "الاسم" : "Name"}: ${customerName}`,
+      `${isArabic ? "الهاتف" : "Phone"}: ${customerPhone}`,
+      `${isArabic ? "الخدمة" : "Service"}: ${selectedService}`,
+      selectedItem ? `${isArabic ? "نوع الملابس" : "Garment"}: ${selectedItem}` : "",
+      `${isArabic ? "عدد القطع" : "Pieces"}: ${pieceCount}`,
+      `${isArabic ? "التاريخ" : "Pickup date"}: ${pickupDate}`,
+      `${isArabic ? "التقدير" : "Estimate"}: ${estimate} QR`,
+    ].filter(Boolean).join("\n");
+    window.open(`https://wa.me/97470512996?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div dir={isArabic ? "rtl" : "ltr"} className={isArabic ? "font-arabic" : ""}>
@@ -189,7 +247,7 @@ export default function App() {
 
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 lg:px-8">
-          <a href="#home" className="group flex items-center gap-3">
+          <a href="#home" className="group flex items-center gap-3" onClick={() => setPage("home")}>
             <span className="logo-mark"><span>Q</span></span>
             <span className="leading-tight">
               <strong className="block text-[15px] font-black tracking-tight text-[#073a82] sm:text-[17px]">
@@ -202,12 +260,26 @@ export default function App() {
           </a>
           <nav className="hidden items-center gap-7 lg:flex">
             {c.nav.map((label, i) => (
-              <a key={label} href={["#home", "#services", "#why", "#contact"][i]} className="nav-link">
+              <a
+                key={label}
+                href={`#${pages[i]}`}
+                onClick={() => setPage(pages[i])}
+                className={`nav-link ${page === pages[i] ? "!text-[#00a86b]" : ""}`}
+              >
                 {label}
               </a>
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 text-[#073a82] lg:hidden"
+              aria-label="Toggle navigation"
+              aria-expanded={mobileMenuOpen}
+            >
+              <span className="text-xl leading-none">{mobileMenuOpen ? "×" : "☰"}</span>
+            </button>
             <button
               onClick={() => setLanguage(isArabic ? "en" : "ar")}
               className="rounded-full border border-slate-200 px-3 py-2 text-xs font-extrabold text-[#073a82] transition hover:border-[#00a86b] hover:text-[#00a86b]"
@@ -220,10 +292,27 @@ export default function App() {
             </a>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <nav className="mobile-nav border-t border-slate-100 bg-white px-5 py-4 lg:hidden">
+            {c.nav.map((label, i) => (
+              <a
+                key={label}
+                href={`#${pages[i]}`}
+                onClick={() => {
+                  setPage(pages[i]);
+                  setMobileMenuOpen(false);
+                }}
+                className={`block rounded-xl px-4 py-3 text-sm font-extrabold ${page === pages[i] ? "bg-[#edf8f4] text-[#00a86b]" : "text-[#073a82]"}`}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
-      <main>
-        <section id="home" className="relative overflow-hidden bg-[#f4f9ff]">
+      <main key={page} className="page-enter">
+        {page === "home" && <section id="home" className="relative overflow-hidden bg-[#f4f9ff]">
           <div className="hero-grid absolute inset-0 opacity-50" />
           <div className="mx-auto grid min-h-[680px] max-w-[1240px] items-center gap-12 px-5 py-16 lg:grid-cols-[0.92fr_1.08fr] lg:px-8 lg:py-20">
             <div className="relative z-10 max-w-[620px]">
@@ -234,9 +323,9 @@ export default function App() {
               </h1>
               <p className="mt-7 max-w-[540px] text-base leading-7 text-slate-600 sm:text-lg">{c.heroText}</p>
               <div className="mt-9 flex flex-wrap items-center gap-3">
-                <a href="https://wa.me/97470512996" target="_blank" rel="noreferrer" className="button-primary">
+                <button type="button" onClick={() => openBooking()} className="button-primary">
                   {c.pickup}<Icon name="arrow" className="h-4 w-4" />
-                </a>
+                </button>
                 <a href="tel:+97470512996" className="button-secondary">
                   <Icon name="phone" className="h-4 w-4" />{c.call}
                 </a>
@@ -262,9 +351,9 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section id="services" className="bg-white py-24">
+        {(page === "home" || page === "services") && <section id="services" className="bg-white py-24">
           <div className="mx-auto max-w-[1240px] px-5 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="section-kicker">{c.serviceKicker}</p>
@@ -273,20 +362,19 @@ export default function App() {
             </div>
             <div className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-9">
               {c.items.map((item, i) => (
-                <article className="item-card group" key={item}>
-                  <img src={itemPhotos[i]} alt={item} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#061b39]/85 via-[#061b39]/15 to-[#061b39]/5" />
-                  <div className="relative z-10 grid h-14 w-14 place-items-center rounded-2xl bg-white text-[#073a82] shadow-sm transition group-hover:bg-[#073a82] group-hover:text-white">
-                    <Icon name={itemIcons[i]} className="h-7 w-7" />
-                  </div>
-                  <h3 className="relative z-10 mt-4 text-center text-sm font-extrabold text-white drop-shadow-md">{item}</h3>
-                </article>
+                <button type="button" className="item-card group" key={item} onClick={() => openBooking(item)}>
+                  <img src={itemPhotos[i]} alt={item} className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061b39]/90 via-transparent to-transparent" />
+                  <h3 className="relative z-10 mt-auto text-center text-sm font-extrabold text-white drop-shadow-md">
+                    {item}
+                  </h3>
+                </button>
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section className="bg-[#073a82] py-24 text-white">
+        {(page === "home" || page === "services") && <section className="bg-[#073a82] py-24 text-white">
           <div className="mx-auto grid max-w-[1240px] gap-14 px-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
             <div className="relative min-h-[520px] overflow-hidden rounded-[2.5rem] bg-[#e9f4ff]">
               <img src={washer} alt="Rows of professional commercial washing machines" className="absolute inset-0 h-full w-full object-cover object-center" />
@@ -303,7 +391,12 @@ export default function App() {
               <h2 className="mt-4 max-w-[600px] text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl">{c.processTitle}</h2>
               <div className="mt-10 grid gap-3 sm:grid-cols-2">
                 {c.services.map(([title, text], i) => (
-                  <article key={title} className="rounded-2xl border border-white/12 bg-white/[0.07] p-5 transition hover:-translate-y-1 hover:bg-white/[0.12]">
+                  <button
+                    type="button"
+                    key={title}
+                    onClick={() => openBooking("", title)}
+                    className="rounded-2xl border border-white/12 bg-white/[0.07] p-5 text-start transition hover:-translate-y-1 hover:bg-white/[0.12]"
+                  >
                     <div className="flex items-start gap-4">
                       <img
                         src={[washPhoto, dryCleanPhoto, ironPhoto, dryWashPhoto][i]}
@@ -312,14 +405,14 @@ export default function App() {
                       />
                       <div><h3 className="font-extrabold">{title}</h3><p className="mt-1 text-sm leading-6 text-blue-100/75">{text}</p></div>
                     </div>
-                  </article>
+                  </button>
                 ))}
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section id="why" className="overflow-hidden bg-[#f5f9fc] py-24">
+        {(page === "home" || page === "about") && <section id="why" className="overflow-hidden bg-[#f5f9fc] py-24">
           <div className="mx-auto grid max-w-[1240px] gap-16 px-5 lg:grid-cols-2 lg:items-center lg:px-8">
             <div>
               <p className="section-kicker">{c.whyKicker}</p>
@@ -343,9 +436,9 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section id="contact" className="bg-white py-24">
+        {(page === "home" || page === "contact") && <section id="contact" className="bg-white py-24">
           <div className="mx-auto max-w-[1240px] px-5 lg:px-8">
             <div className="contact-panel">
               <div className="relative z-10 max-w-[620px]">
@@ -353,7 +446,7 @@ export default function App() {
                 <h2 className="mt-4 text-4xl leading-tight font-black tracking-tight text-white sm:text-5xl">{c.contactTitle}</h2>
                 <p className="mt-5 max-w-[560px] leading-7 text-blue-100/80">{c.contactText}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <a href="https://wa.me/97470512996" target="_blank" rel="noreferrer" className="button-primary !bg-[#00a86b] hover:!bg-white hover:!text-[#073a82]">{c.whatsapp}<Icon name="arrow" className="h-4 w-4" /></a>
+                  <button type="button" onClick={() => openBooking()} className="button-primary !bg-[#00a86b] hover:!bg-white hover:!text-[#073a82]">{c.whatsapp}<Icon name="arrow" className="h-4 w-4" /></button>
                   <a href={mapsUrl} target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-white hover:text-[#073a82]">{c.directions}</a>
                 </div>
               </div>
@@ -371,7 +464,7 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
       </main>
 
       <footer className="border-t border-slate-200 bg-[#f8fafc]">
@@ -391,9 +484,86 @@ export default function App() {
         </div>
       </footer>
 
-      <a href="https://wa.me/97470512996" target="_blank" rel="noreferrer" className="fixed right-5 bottom-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-[#00a86b] text-white shadow-[0_14px_35px_rgba(0,168,107,.35)] transition hover:-translate-y-1 hover:scale-105" aria-label="Chat on WhatsApp">
+      {bookingOpen && (
+        <div
+          className="booking-backdrop fixed inset-0 z-[80] grid place-items-center bg-[#061b39]/55 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setBookingOpen(false);
+          }}
+        >
+          <form onSubmit={submitBooking} className="booking-modal w-full max-w-[520px] rounded-[2rem] bg-white p-5 shadow-2xl sm:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="section-kicker">{isArabic ? "استلام مجاني" : "Free pickup"}</p>
+                <h2 id="booking-title" className="mt-2 text-2xl font-black text-[#073a82]">
+                  {isArabic ? "احجز موعد الاستلام" : "Book your pickup"}
+                </h2>
+              </div>
+              <button type="button" onClick={() => setBookingOpen(false)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-xl text-[#073a82]" aria-label="Close">
+                ×
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <label className="booking-field">
+                <span>{isArabic ? "الاسم" : "Name"}</span>
+                <input required value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder={isArabic ? "اسمك" : "Your name"} />
+              </label>
+              <label className="booking-field">
+                <span>{isArabic ? "رقم الهاتف" : "Phone"} </span>
+                <input required type="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="+974" />
+              </label>
+              <label className="booking-field">
+                <span>{isArabic ? "الخدمة" : "Service"}</span>
+                <select value={selectedService} onChange={(event) => setSelectedService(event.target.value)}>
+                  {(isArabic ? ["الغسيل", "التنظيف الجاف", "الكي", "الغسيل الجاف"] : ["Wash", "Dry clean", "Iron", "Dry wash"]).map((service) => (
+                    <option key={service} value={service}>{service}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="booking-field">
+                <span>{isArabic ? "تاريخ الاستلام" : "Pickup date"}</span>
+                <input required type="date" min={minPickupDate} value={pickupDate} onChange={(event) => setPickupDate(event.target.value)} />
+              </label>
+            </div>
+
+            {selectedItem && (
+              <div className="mt-4 rounded-2xl bg-[#edf8f4] px-4 py-3 text-sm font-bold text-[#073a82]">
+                {isArabic ? "القطعة" : "Garment"}: {selectedItem}
+              </div>
+            )}
+
+            <div className="mt-5 flex items-center justify-between rounded-2xl border border-slate-200 p-4">
+              <div>
+                <small className="block text-xs font-bold text-slate-500">{isArabic ? "عدد القطع" : "Number of pieces"}</small>
+                <strong className="mt-1 block text-xl text-[#073a82]">{pieceCount}</strong>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setPieceCount((count) => Math.max(1, count - 1))} className="counter-button">−</button>
+                <button type="button" onClick={() => setPieceCount((count) => Math.min(99, count + 1))} className="counter-button">+</button>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <small className="block text-xs font-bold text-slate-500">{isArabic ? "التقدير المبدئي" : "Estimated total"}</small>
+                <strong className="mt-1 block text-3xl font-black text-[#00a86b]">{pieceCount * 3} QR</strong>
+              </div>
+              <button type="submit" className="button-primary !bg-[#00a86b]">
+                {isArabic ? "إرسال عبر واتساب" : "Send via WhatsApp"}
+                <Icon name="arrow" className="h-4 w-4" />
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <button type="button" onClick={() => openBooking()} className="fixed right-5 bottom-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-[#00a86b] text-white shadow-[0_14px_35px_rgba(0,168,107,.35)] transition hover:-translate-y-1 hover:scale-105" aria-label="Book a pickup">
         <Icon name="phone" className="h-6 w-6" />
-      </a>
+      </button>
     </div>
   );
 }
